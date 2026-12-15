@@ -1,0 +1,122 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-cloud-itonami-isic-8530
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.highereducationisic8530.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-cloud-itonami-isic-8530")
+  (:iri-base "https://itonami.cloud/ns/higher-education-isic-8530#")
+
+  (class :higher-education-isic-8530/EnrollmentIntake
+    (:extends [:kotoba/Resource])
+    (:implements [:higher-education-isic-8530/DomainGovernedArtifact])
+    (:primary-key :higher-education-isic-8530/entityId)
+    (:required [:higher-education-isic-8530/entityId :higher-education-isic-8530/applicantName :higher-education-isic-8530/submissionTimestamp :higher-education-isic-8530/academicStandingScore :higher-education-isic-8530/isProvisional])
+    (:invariant "An enrollment intake must reference a valid accreditation assessment before progression.")
+    (:meaning "governor"))
+
+  (class :higher-education-isic-8530/AccreditationAssessment
+    (:extends [:kotoba/Resource])
+    (:implements [:higher-education-isic-8530/DomainGovernedArtifact])
+    (:primary-key :higher-education-isic-8530/entityId)
+    (:required [:higher-education-isic-8530/entityId :higher-education-isic-8530/jurisdictionCode :higher-education-isic-8530/assessmentDate :higher-education-isic-8530/complianceScore :higher-education-isic-8530/isAccredited])
+    (:invariant "No grade finalization may proceed while an unresolved integrity screening exists for the student.")
+    (:meaning "guard"))
+
+  (class :higher-education-isic-8530/AcademicIntegrityScreening
+    (:extends [:kotoba/Resource])
+    (:implements [:higher-education-isic-8530/DomainGovernedArtifact])
+    (:primary-key :higher-education-isic-8530/entityId)
+    (:required [:higher-education-isic-8530/entityId :higher-education-isic-8530/violationType :higher-education-isic-8530/screeningTimestamp :higher-education-isic-8530/severityLevel :higher-education-isic-8530/isResolved])
+    (:invariant "Degree conferral requires all grade finalizations to be locked and all integrity screenings resolved.")
+    (:meaning "phase"))
+
+  (class :higher-education-isic-8530/GradeFinalization
+    (:extends [:kotoba/Resource])
+    (:implements [:higher-education-isic-8530/DomainGovernedArtifact])
+    (:primary-key :higher-education-isic-8530/entityId)
+    (:required [:higher-education-isic-8530/entityId :higher-education-isic-8530/courseCode :higher-education-isic-8530/finalGrade :higher-education-isic-8530/finalizationTimestamp :higher-education-isic-8530/isLocked])
+    (:invariant "Only active governance policies may be referenced by accreditation assessments.")
+    (:meaning "store"))
+
+  (class :higher-education-isic-8530/DegreeConferral
+    (:extends [:kotoba/Resource])
+    (:implements [:higher-education-isic-8530/DomainGovernedArtifact])
+    (:primary-key :higher-education-isic-8530/entityId)
+    (:required [:higher-education-isic-8530/entityId :higher-education-isic-8530/degreeName :higher-education-isic-8530/conferralDate :higher-education-isic-8530/cumulativeGpa :higher-education-isic-8530/isCeremonial])
+    (:invariant "All compliance and GPA scores must fall within validated physical-AI measurement bounds.")
+    (:meaning "measure"))
+
+  (class :higher-education-isic-8530/GovernancePolicy
+    (:extends [:kotoba/Resource])
+    (:implements [:higher-education-isic-8530/DomainGovernedArtifact])
+    (:primary-key :higher-education-isic-8530/entityId)
+    (:required [:higher-education-isic-8530/entityId :higher-education-isic-8530/policyName :higher-education-isic-8530/effectiveDate :higher-education-isic-8530/revisionCount :higher-education-isic-8530/isActive])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "Academic integrity governance policy governing institutional operations."))
+
+  (relation :higher-education-isic-8530/enrollmentToAccreditation
+    (:from :higher-education-isic-8530/EnrollmentIntake)
+    (:to :higher-education-isic-8530/AccreditationAssessment)
+    (:foreign-key :higher-education-isic-8530/entityId))
+
+  (relation :higher-education-isic-8530/enrollmentToIntegrityScreening
+    (:from :higher-education-isic-8530/EnrollmentIntake)
+    (:to :higher-education-isic-8530/AcademicIntegrityScreening)
+    (:foreign-key :higher-education-isic-8530/entityId))
+
+  (relation :higher-education-isic-8530/integrityScreeningToGradeFinalization
+    (:from :higher-education-isic-8530/AcademicIntegrityScreening)
+    (:to :higher-education-isic-8530/GradeFinalization)
+    (:foreign-key :higher-education-isic-8530/entityId))
+
+  (relation :higher-education-isic-8530/gradeFinalizationToDegreeConferral
+    (:from :higher-education-isic-8530/GradeFinalization)
+    (:to :higher-education-isic-8530/DegreeConferral)
+    (:foreign-key :higher-education-isic-8530/entityId))
+
+  (relation :higher-education-isic-8530/governancePolicyToAccreditation
+    (:from :higher-education-isic-8530/GovernancePolicy)
+    (:to :higher-education-isic-8530/AccreditationAssessment)
+    (:foreign-key :higher-education-isic-8530/entityId))
+
+  (action :higher-education-isic-8530/submit-enrollment-intake
+    (:target :higher-education-isic-8530/EnrollmentIntake)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Creates a new enrollment intake record for an applicant."))
+
+  (action :higher-education-isic-8530/conduct-accreditation-assessment
+    (:target :higher-education-isic-8530/AccreditationAssessment)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Initiates or completes a jurisdictional accreditation assessment."))
+
+  (action :higher-education-isic-8530/resolve-integrity-screening
+    (:target :higher-education-isic-8530/AcademicIntegrityScreening)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Marks an academic integrity screening as resolved."))
+
+  (action :higher-education-isic-8530/finalize-grade
+    (:target :higher-education-isic-8530/GradeFinalization)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Locks and finalizes a student's grade for a course."))
+
+  (action :higher-education-isic-8530/confer-degree
+    (:target :higher-education-isic-8530/DegreeConferral)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Records the conferral of a degree upon a graduate."))
+
+  (action :higher-education-isic-8530/activate-governance-policy
+    (:target :higher-education-isic-8530/GovernancePolicy)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Activates a governance policy for institutional application."))
+
+)
