@@ -1,6 +1,3 @@
-export { activateGovernancePolicy } from './actions/activateGovernancePolicy.js';
-export { conductAccreditationAssessment } from './actions/conductAccreditationAssessment.js';
-export { conferDegree } from './actions/conferDegree.js';
-export { finalizeGrade } from './actions/finalizeGrade.js';
-export { resolveIntegrityScreening } from './actions/resolveIntegrityScreening.js';
-export { submitEnrollmentIntake } from './actions/submitEnrollmentIntake.js';
+export { confirmTaxonomyScheme } from './actions/confirmTaxonomyScheme.js';
+export { recordCrosswalkEdge } from './actions/recordCrosswalkEdge.js';
+export { registerConceptNode } from './actions/registerConceptNode.js';
